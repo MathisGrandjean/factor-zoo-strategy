@@ -1,0 +1,18 @@
+# Versions used to produce the report. The cached backtests in output/ are pickles: a different pandas
+# version may not read them (then set RECOMPUTE = True in the notebook).
+numpy==2.5.5
+pandas==3.1.2
+scipy==1.18.1
+cvxpy==1.9.4
+clarabel==0.11.1
+statsmodels==0.15.0
+matplotlib==3.11.2
+pyarrow==26.0.1
+openpyxl==3.1.5
+joblib==1.6.0             # runs the stock-level optimizer for several kappas in parallel
+jupyter
+ipykernel==7.4.0
+nbformat==5.11.1
+sqlalchemy==2.0.59        # optional: get_wrds_data.py (stock-level data, needs a WRDS account)
+psycopg2-binary==2.9.13   # optional: idem
+# The PDF report is compiled with pdflatex (MiKTeX or TeX Live), if installed; the notebook writes the .tex inputs anyway.
