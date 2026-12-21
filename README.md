@@ -4,8 +4,8 @@ A market-neutral portfolio of the 145 US equity anomalies of the Jensen-Kelly-Pe
 transaction costs inside the optimizer and trades netted across anomalies at the stock level.
 Out of sample from 1987 to 2025, using only anomalies already published at each date.
 
-**Result:** net Sharpe ratio of 0.96, 10.0% a year at 10% volatility, maximum drawdown of 18.5%,
-deflated Sharpe ratio of 0.97 after counting the 42 variants tested.
+**Result:** net Sharpe ratio of 0.96 (95% confidence interval: 0.63 to 1.28), 10.0% a year at 10.4% volatility,
+maximum drawdown of 22.1%. The deflated Sharpe ratio is 0.97, counting the 42 variants run in the notebook.
 
 | File | Content |
 |---|---|
@@ -49,17 +49,45 @@ Each line removes one favourable assumption (DeMiguel, Martín-Utrera, Nogales a
 
 ## Key findings
 
-- **Most of the in-sample Sharpe ratio is look-ahead**: estimating on the test period and trading anomalies
-  before they were published.
-- **Costs must be inside the optimizer**: it doubles the net Sharpe ratio compared with ignoring them.
-- **Netting is the largest gain in the implementation**: it removes 41% of the dollars traded and adds 0.14 to
-  the Sharpe ratio.
-- **Knowing about netting in the optimizer does not help**: the difference with executing the factor-level
-  portfolio on the netted book (1.01) is not significant. The strategy, fixed before the test, is kept.
-- **It diversifies the market**: the correlation with the market is 0.04, and a 50/50 mix at equal risk has a
-  Sharpe ratio of 1.06, against 0.96 for the strategy and 0.57 for the market.
-- **Capacity is the main limit**: with market impact, the Sharpe ratio falls quickly above a few hundred
-  million dollars.
+- **Half of the in-sample Sharpe ratio disappears out of sample.** It falls from 2.06 to 1.04 before costs. The step
+  from all anomalies to published ones only (1.73 to 1.04) removes look-ahead, but it also leaves fewer anomalies
+  in the early years. The gap is large in 1987-1999 (2.83 against 1.24) and small in 2010-2025 (1.19 against 1.10).
+- **Costs must be inside the optimizer.** This is the largest gain: the net Sharpe ratio goes from 0.41 to 0.80.
+- **Netting adds to it.** It removes 41% of the dollars traded and takes the Sharpe ratio from 0.87 to 1.01.
+- **Knowing about netting in the optimizer does not help.** The difference with the factor-level portfolio executed on
+  the netted book (1.01) is not significant. The strategy was defined before the netting-aware optimizer was run,
+  but factor-level results on the same period were already known. The definition is kept.
+- **It diversifies the market.** The correlation is 0.04, and a 50/50 mix at equal risk has a Sharpe ratio of 1.06.
+  The Sharpe ratio is higher than the market's (0.57), but not significantly at the 5% level (p-value 0.062).
+
+## Limits
+
+- **Cost level.** With the same weights, the net Sharpe ratio is 0.96 at 10 bps, 0.74 at 20 and 0.53 at 30. It is 0.75
+  with 30 bps before May 2001 and 10 after, 0.90 with 50 bps on microcaps, and 0.91 or 0.79 with a borrow fee of 25 or
+  100 bps a year on the short side. The return is zero at about 55 bps.
+- **Leverage cap.** The cap of 5 binds in 99% of the months, so the result depends on it. Other caps were tested only
+  at the factor level, where 5 was the best value.
+- **Shrinkage.** The penalty is chosen every December and is unstable: it is at an edge of its grid in 21 years out of
+  39. The strategy does not beat the same portfolio without shrinkage (1.01).
+- **Number of trials.** Earlier exploratory versions of the project are not in the 42 variants. With 100 trials, the
+  deflated Sharpe ratio would be 0.89.
+- **Capacity.** With market impact, the Sharpe ratio is 0.68 for a $100 million fund and 0.10 for $1 billion.
+
+## Run it
+
+```
+python -m venv .venv
+.venv\Scripts\activate            # Linux or macOS: source .venv/bin/activate
+pip install -r requirements.txt
+python -m jupyter lab
+```
+
+1. Run sections 1 to 5 of the notebook. The anomaly and factor data download by themselves on the first run.
+2. Run `python get_wrds_data.py` for the stock data (WRDS account required, about 1.4 GB). Section 6 needs it.
+3. Run the rest. Section 9 needs the LaTeX folder of the report, which is not in this repository. It can be skipped.
+
+The backtests take about 4 minutes at the factor level and 1 h 40 at the stock level. They are saved in `output/` and
+read from there on the next runs. Set `RECOMPUTE = True` to run them again.
 
 ## Data
 
@@ -67,6 +95,7 @@ Each line removes one favourable assumption (DeMiguel, Martín-Utrera, Nogales a
   Downloaded by the notebook, not redistributed here.
 - Stocks: JKP Global Factor Data on WRDS, US common stocks, 1986-2025.
 - Market and style factors: Kenneth French's data library.
+- The results use data downloaded in December 2026. The sources revise their files, so numbers can move a little.
 
 ## References
 
