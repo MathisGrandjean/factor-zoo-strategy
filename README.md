@@ -56,6 +56,8 @@ Each line removes one favourable assumption (DeMiguel, Martín-Utrera, Nogales a
   the Sharpe ratio.
 - **Knowing about netting in the optimizer does not help**: the difference with executing the factor-level
   portfolio on the netted book (1.01) is not significant. The strategy, fixed before the test, is kept.
+- **It diversifies the market**: the correlation with the market is 0.04, and a 50/50 mix at equal risk has a
+  Sharpe ratio of 1.06, against 0.96 for the strategy and 0.57 for the market.
 - **Capacity is the main limit**: with market impact, the Sharpe ratio falls quickly above a few hundred
   million dollars.
 
